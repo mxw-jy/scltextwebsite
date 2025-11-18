@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCL-90症状自评量表在线测试</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #4a90e2, #5bbf9a);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        .instructions {
+            background-color: #f0f7ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            border-left: 4px solid #4a90e2;
+        }
+        
+        .instructions h2 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        
+        .instructions p {
+            margin-bottom: 10px;
+            color: #555;
+        }
+        
+        .progress-container {
+            margin-bottom: 25px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2, #5bbf9a);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .progress-text {
+            text-align: center;
+            margin-top: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+        }
+        
+        .question {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .question:hover {
+            background-color: #f0f7ff;
+            border-left-color: #4a90e2;
+        }
+        
+        .question-number {
+            font-weight: bold;
+            color: #4a90e2;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .question-number::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #4a90e2;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .question-text {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .options {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+        
+        .option {
+            flex: 1;
+            min-width: 80px;
+            margin: 0 5px;
+            text-align: center;
+        }
+        
+        .option input {
+            display: none;
+        }
+        
+        .option label {
+            display: block;
+            padding: 10px 5px;
+            background-color: #f0f0f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+        }
+        
+        .option input:checked + label {
+            background-color: #4a90e2;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .option label:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .option input:checked + label:hover {
+            background-color: #3a7bc8;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        #prev-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        #prev-btn:hover {
+            background-color: #e0e0e0;
+        }
+        
+        #next-btn {
+            background-color: #4a90e2;
+            color: white;
+        }
+        
+        #next-btn:hover {
+            background-color: #3a7bc8;
+        }
+        
+        #submit-btn {
+            background-color: #5bbf9a;
+            color: white;
+            display: none;
+        }
+        
+        #submit-btn:hover {
+            background-color: #4aa882;
+        }
+        
+        .results-container {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+        }
+        
+        .results-container h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .factor {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .factor-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .factor-name {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .factor-score {
+            font-weight: bold;
+        }
+        
+        .score-bar {
+            height: 10px;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4a90e2, #5bbf9a);
+            width: 0%;
+            transition: width 1s ease;
+        }
+        
+        .interpretation {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff9e6;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .interpretation h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .options {
+                flex-direction: column;
+            }
+            
+            .option {
+                margin: 5px 0;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            button {
+                margin-bottom: 10px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SCL-90症状自评量表</h1>
+            <p>本问卷共90题，作答时间约15分钟</p>
+        </header>
+        
+        <div class="instructions">
+            <h2>指导语：</h2>
+            <p>下面是一些关于人可能会有的问题的陈述。请你仔细地阅读每个条目，然后根据最近一星期之内这些情况对你影响的实际感觉，在最符合的一项上划"√"。</p>
+            <p>答案没有对、错之分。不要对每个陈述花太多的时间去考虑，但所给的回答应该能恰当地体现现在的感觉。请注意不要漏题。</p>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" id="progress"></div>
+            </div>
+            <div class="progress-text" id="progress-text">第1题 / 共90题</div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <!-- 问题将通过JavaScript动态生成 -->
+        </div>
+        
+        <div class="buttons">
+            <button id="prev-btn">上一题</button>
+            <button id="next-btn">下一题</button>
+            <button id="submit-btn">提交问卷</button>
+        </div>
+        
+        <div class="results-container" id="results-container">
+            <h2>测试结果分析</h2>
+            <div id="factors-container">
+                <!-- 因子分析结果将通过JavaScript动态生成 -->
+            </div>
+            <div class="interpretation" id="interpretation">
+                <!-- 解读将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // SCL-90题目数据
+        const questions = [
+            "头痛",
+            "神经过敏，心中不踏实",
+            "头脑中有不必要的想法或字句盘旋",
+            "头昏或昏倒",
+            "对异性的兴趣减退",
+            "对旁人责备求全",
+            "感到别人能控制你的思想",
+            "责怪别人制造麻烦",
+            "忘记性大",
+            "担心自己的衣饰整齐及仪态的端正",
+            "容易烦恼和激动",
+            "胸痛",
+            "害怕空旷的场所或街道",
+            "感到自己的精力下降，活动减慢",
+            "想结束自己的生命",
+            "听到旁人所不到的声音",
+            "发抖",
+            "感到大多数人都不可信任",
+            "胃口不好",
+            "容易哭泣",
+            "同异性相处时感到害羞不自在",
+            "感到受骗，中了圈套或有人想抓您",
+            "无缘无故地突然感到害怕",
+            "自己不能控制地大发脾气",
+            "怕单独出门",
+            "经常责怪自己",
+            "腰痛",
+            "感到难以完成任务",
+            "感到孤独",
+            "感到苦闷",
+            "过分担忧",
+            "对事物不感兴趣",
+            "感到害怕",
+            "我的感情容易受到伤害",
+            "旁人能知道您的私下想法",
+            "感到别人不理解您不同情你",
+            "感到人们对你不太好，不喜欢您",
+            "做事必须做得很快以保证做得正确",
+            "心酸得很厉害",
+            "恶心或胃部不舒服",
+            "感到比不上他人",
+            "肌肉酸痛",
+            "感到有人在监视您谈论您",
+            "难以入睡",
+            "做事必须反复检查",
+            "难以作出决定",
+            "怕乘电车、公共汽车、地铁或火车",
+            "呼吸有困难",
+            "一阵阵发冷或发热",
+            "因为感到害怕而避开某些东西，场合或活动",
+            "脑子变空了",
+            "身体发麻或刺痛",
+            "喉咙有梗塞感",
+            "感到对前途没有希望",
+            "不能集中注意力",
+            "感到身体的某一部分软弱无力",
+            "感到紧张或容易紧张",
+            "感到手或脚发沉",
+            "想到有关死亡的事",
+            "吃得太多",
+            "当别人看着您或谈论您时感到不自在",
+            "有一些不属于您自己的想法",
+            "有想打人或伤害他人的冲动",
+            "醒得太早",
+            "必须反复洗手、点数日或触摸某些东西",
+            "睡得不稳不深",
+            "有想摔坏或破坏东西的冲动",
+            "有一些别人没有的想法或念头",
+            "感到对别人神经过敏",
+            "在商店或电影院等人的地方感到不自在",
+            "感到任何事情都很难做",
+            "一阵阵恐惧或惊恐",
+            "感到在公共场合吃东西很不舒服",
+            "经常与人争论",
+            "单独一人时神经很紧张",
+            "别人对您的成绩没有任何评价",
+            "即使和别人在一起也感到孤单",
+            "感到坐立不安心神不宁",
+            "感到自己没有什么价值",
+            "感到熟悉的东西变成陌生或不象是真的",
+            "大叫或摔东西",
+            "害怕会在公共场合昏倒",
+            "感到别人想占您的便宜",
+            "为一些有关'性'的想法而很苦恼",
+            "认为应该因为自己的过错而受到惩罚",
+            "感到要赶快把事情做完",
+            "感到自己的身体有严重问题",
+            "从未感到和其他人很亲近",
+            "感到自己有罪",
+            "感到自己的脑子有毛病"
+        ];
+
+        // 因子定义
+        const factors = {
+            "躯体化": [1, 4, 12, 27, 40, 42, 48, 49, 52, 53, 56, 58],
+            "强迫症状": [3, 9, 10, 28, 38, 45, 46, 51, 55, 65],
+            "人际关系敏感": [6, 21, 34, 36, 37, 41, 61, 69, 73],
+            "抑郁": [5, 14, 15, 20, 22, 26, 29, 30, 31, 32, 54, 71, 79],
+            "焦虑": [2, 17, 23, 33, 39, 57, 72, 78, 80, 86],
+            "敌对": [11, 24, 63, 67, 74, 81],
+            "恐怖": [13, 25, 47, 50, 70, 75, 82],
+            "偏执": [8, 18, 43, 68, 76, 83],
+            "精神病性": [7, 16, 35, 62, 77, 84, 85, 87, 88, 90],
+            "其他": [19, 44, 59, 60, 64, 66, 89]
+        };
+
+        // 常模数据
+        const norms = {
+            "躯体化": { mean: 1.37, sd: 0.48 },
+            "强迫症状": { mean: 1.62, sd: 0.58 },
+            "人际关系敏感": { mean: 1.65, sd: 0.61 },
+            "抑郁": { mean: 1.50, sd: 0.59 },
+            "焦虑": { mean: 1.39, sd: 0.43 },
+            "敌对": { mean: 1.46, sd: 0.55 },
+            "恐怖": { mean: 1.23, sd: 0.41 },
+            "偏执": { mean: 1.43, sd: 0.57 },
+            "精神病性": { mean: 1.29, sd: 0.42 }
+        };
+
+        // 全局变量
+        let currentQuestion = 0;
+        let answers = new Array(questions.length).fill(-1);
+        const options = ["无", "很轻", "中等", "偏重", "严重"];
+
+        // DOM元素
+        const questionContainer = document.getElementById('question-container');
+        const progressBar = document.getElementById('progress');
+        const progressText = document.getElementById('progress-text');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const factorsContainer = document.getElementById('factors-container');
+        const interpretation = document.getElementById('interpretation');
+
+        // 初始化问卷
+        function initQuestionnaire() {
+            displayQuestion(currentQuestion);
+            updateProgress();
+            
+            // 事件监听
+            prevBtn.addEventListener('click', goToPrevQuestion);
+            nextBtn.addEventListener('click', goToNextQuestion);
+            submitBtn.addEventListener('click', submitQuestionnaire);
+        }
+
+        // 显示问题
+        function displayQuestion(index) {
+            const questionHTML = `
+                <div class="question">
+                    <div class="question-number">问题 ${index + 1}</div>
+                    <div class="question-text">${questions[index]}</div>
+                    <div class="options">
+                        ${options.map((option, i) => `
+                            <div class="option">
+                                <input type="radio" id="q${index}-option${i}" name="question${index}" value="${i}" ${answers[index] === i ? 'checked' : ''}>
+                                <label for="q${index}-option${i}">${option}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            questionContainer.innerHTML = questionHTML;
+            
+            // 添加选项选择事件
+            document.querySelectorAll(`input[name="question${index}"]`).forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    answers[index] = parseInt(e.target.value);
+                    updateProgress();
+                });
+            });
+        }
+
+        // 更新进度
+        function updateProgress() {
+            const answeredCount = answers.filter(answer => answer !== -1).length;
+            const progressPercentage = (answeredCount / questions.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            progressText.textContent = `已完成 ${answeredCount} / ${questions.length} 题`;
+            
+            // 显示/隐藏按钮
+            prevBtn.style.display = currentQuestion === 0 ? 'none' : 'block';
+            nextBtn.style.display = currentQuestion === questions.length - 1 ? 'none' : 'block';
+            submitBtn.style.display = currentQuestion === questions.length - 1 && answeredCount === questions.length ? 'block' : 'none';
+        }
+
+        // 上一题
+        function goToPrevQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        // 下一题
+        function goToNextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        // 提交问卷
+        function submitQuestionnaire() {
+            // 检查是否所有问题都已回答
+            if (answers.includes(-1)) {
+                alert('请回答所有问题后再提交！');
+                return;
+            }
+            
+            // 计算总分和因子分
+            const totalScore = answers.reduce((sum, score) => sum + score, 0);
+            const positiveItems = answers.filter(score => score > 0).length;
+            const totalSymptomIndex = totalScore / questions.length;
+            const positiveSymptomDistress = totalScore / positiveItems;
+            
+            // 计算因子分
+            const factorScores = {};
+            for (const [factorName, questionIndices] of Object.entries(factors)) {
+                const factorQuestions = questionIndices.map(i => i - 1); // 转换为0-based索引
+                const factorTotal = factorQuestions.reduce((sum, qIndex) => sum + answers[qIndex], 0);
+                factorScores[factorName] = factorTotal / factorQuestions.length;
+            }
+            
+            // 显示结果
+            displayResults(totalScore, totalSymptomIndex, positiveItems, positiveSymptomDistress, factorScores);
+        }
+
+        // 显示结果
+        function displayResults(totalScore, totalSymptomIndex, positiveItems, positiveSymptomDistress, factorScores) {
+            // 隐藏问题容器，显示结果容器
+            questionContainer.style.display = 'none';
+            document.querySelector('.buttons').style.display = 'none';
+            document.querySelector('.progress-container').style.display = 'none';
+            resultsContainer.style.display = 'block';
+            
+            // 生成因子分数HTML
+            let factorsHTML = '';
+            for (const [factorName, score] of Object.entries(factorScores)) {
+                const norm = norms[factorName];
+                const isAbnormal = norm ? score > (norm.mean + norm.sd) : false;
+                const percentage = Math.min(score / 4 * 100, 100); // 最大为4分
+                
+                factorsHTML += `
+                    <div class="factor">
+                        <div class="factor-header">
+                            <span class="factor-name">${factorName}</span>
+                            <span class="factor-score ${isAbnormal ? 'abnormal' : ''}">${score.toFixed(2)} ${isAbnormal ? '(异常)' : ''}</span>
+                        </div>
+                        <div class="score-bar">
+                            <div class="score-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            factorsContainer.innerHTML = factorsHTML;
+            
+            // 生成解读
+            let interpretationHTML = `
+                <h3>结果解读</h3>
+                <p><strong>总分：</strong>${totalScore}</p>
+                <p><strong>总症状指数：</strong>${totalSymptomIndex.toFixed(2)}</p>
+                <p><strong>阳性项目数：</strong>${positiveItems}</p>
+                <p><strong>阳性症状痛苦水平：</strong>${positiveSymptomDistress.toFixed(2)}</p>
+                <p>注意：本测试结果仅供参考，不能替代专业医疗诊断。如有需要，请咨询心理健康专业人士。</p>
+            `;
+            
+            interpretation.innerHTML = interpretationHTML;
+            
+            // 延迟显示进度条动画
+            setTimeout(() => {
+                document.querySelectorAll('.score-fill').forEach(fill => {
+                    fill.style.width = fill.style.width;
+                });
+            }, 100);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', initQuestionnaire);
+    </script>
+</body>
+</html>
